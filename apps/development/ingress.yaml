@@ -5,7 +5,7 @@ metadata:
   name: tasks
   namespace: development
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-staging   # switch to letsencrypt-prod once staging works
+    cert-manager.io/cluster-issuer: letsencrypt-prod      # real certificate (staging test passed)
 spec:
   ingressClassName: traefik              # which Ingress controller handles this (installed at VPS setup)
   tls:                                   # HTTPS
