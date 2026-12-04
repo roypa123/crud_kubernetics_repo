@@ -1,0 +1,32 @@
+# Ingress = the front door. Routes internet traffic (by domain + path) to Services.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tasks
+  namespace: production
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod      # real certificate (dev already proved the setup on staging)
+spec:
+  ingressClassName: traefik              # which Ingress controller handles this (installed at VPS setup)
+  tls:                                   # HTTPS
+    - hosts:
+        - app.whitestonelogic.in
+      secretName: app-whitestonelogic-tls   # cert-manager creates this Secret (certificate + private key)
+  rules:
+    - host: app.whitestonelogic.in       # only requests for this domain
+      http:
+        paths:
+          - path: /api                   # app.whitestonelogic.in/api/...  -> backend
+            pathType: Prefix
+            backend:
+              service:
+                name: backend
+                port:
+                  number: 80
+          - path: /                      # everything else                -> frontend
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend
+                port:
+                  number: 80

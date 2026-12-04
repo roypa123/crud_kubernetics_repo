@@ -1,0 +1,16 @@
+# Service "postgres" -> the backend's DB_HOST=postgres points here.
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: development
+  labels:
+    app: postgres
+spec:
+  clusterIP: None              # "headless": DNS name points straight to the Pod (needed by StatefulSet)
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

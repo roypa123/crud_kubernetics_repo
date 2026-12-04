@@ -1,0 +1,16 @@
+# Namespace = a separate "folder" inside the cluster.
+# Same names (backend, postgres, backend-secret) can exist in both, without clashing.
+# Must be applied BEFORE anything in apps/ (everything there says namespace: development / production).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: development
+  labels:
+    environment: development
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+  labels:
+    environment: production

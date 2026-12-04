@@ -1,0 +1,37 @@
+# ResourceQuota = maximum total CPU / RAM / storage / Pods a namespace may use.
+# VPS: 2 CPU (2000m), 5 GB RAM. ~1.5 GB is used by Ubuntu + Kubernetes itself.
+#
+# Sum of REQUESTS must fit on the VPS     -> dev 768Mi + prod 1.5Gi = ~2.25Gi  (fits in ~3.5Gi)
+# Sum of LIMITS may exceed it (overcommit) -> not every Pod hits its limit at the same time.
+
+# DEVELOPMENT: small
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: development-quota
+  namespace: development
+spec:
+  hard:
+    requests.cpu: 500m          # dev Pods today request 160m
+    requests.memory: 768Mi      # dev Pods today request 416Mi
+    limits.cpu: 1500m
+    limits.memory: 1536Mi
+    pods: "10"                  # room for rolling updates + cert-manager's temporary Pod
+    persistentvolumeclaims: "2"
+    requests.storage: 5Gi
+---
+# PRODUCTION: larger share
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: production-quota
+  namespace: production
+spec:
+  hard:
+    requests.cpu: "1"           # prod Pods today request 320m
+    requests.memory: 1536Mi     # prod Pods today request 1088Mi (+256Mi during a rolling update)
+    limits.cpu: "3"             # Pods' limits total 1700m, +500m during a rolling update
+    limits.memory: 3Gi          # Pods' limits total 2048Mi, +512Mi during a rolling update
+    pods: "15"
+    persistentvolumeclaims: "2"
+    requests.storage: 10Gi

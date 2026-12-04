@@ -1,0 +1,62 @@
+# Infisical -> Kubernetes Secret sync for the backend (development).
+#
+# Flow: Infisical Cloud (project "tasks-app-2-li5", env "prod")
+#         -> Infisical operator (runs in the cluster)
+#           -> creates/updates Kubernetes Secret "backend-secret"
+#             -> deployment.yaml reads DB_PASSWORD from it
+#
+# This file has NO passwords in it, so it is safe in Git.
+# Requires: the Infisical operator installed in the cluster, and the
+# "infisical-credentials" Secret created by hand (see README / lesson 7).
+
+# 1) WHERE Infisical is
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalConnection
+metadata:
+  name: infisical
+  namespace: production
+spec:
+  address: https://app.infisical.com      # Infisical Cloud (US). EU: https://eu.infisical.com
+---
+# 2) HOW to log in (machine identity, "Universal Auth")
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalAuth
+metadata:
+  name: infisical-auth
+  namespace: production
+spec:
+  infisicalConnectionRef:
+    name: infisical
+    namespace: production
+  method: universal
+  universal:
+    clientIdRef:                           # read from the hand-made Secret, never from Git
+      name: infisical-credentials
+      namespace: production
+      key: clientId
+    clientSecretRef:
+      name: infisical-credentials
+      namespace: production
+      key: clientSecret
+---
+# 3) WHAT to fetch and WHERE to put it
+apiVersion: secrets.infisical.com/v1beta1
+kind: InfisicalStaticSecret
+metadata:
+  name: backend-secret-sync
+  namespace: production
+spec:
+  infisicalAuthRef:
+    name: infisical-auth
+    namespace: production
+  syncOptions:
+    refreshInterval: 60s                   # check Infisical every minute
+  sources:
+    - projectSlug: tasks-app-2-li5         # your Infisical project slug
+      environmentSlug: prod                # Infisical environment: production
+      secretPath: /backend                 # folder inside the project
+  targets:
+    - name: backend-secret                 # same name deployment.yaml already uses
+      namespace: production
+      kind: Secret
+      creationPolicy: Owner                # operator owns it; deleting this sync deletes the Secret

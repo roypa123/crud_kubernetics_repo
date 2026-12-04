@@ -1,0 +1,18 @@
+# Service = a stable name + IP in front of changing Pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend                 # becomes the DNS name: "backend"
+  namespace: production
+  labels:
+    app: backend
+spec:
+  type: ClusterIP               # reachable only inside the cluster (default type)
+
+  selector:
+    app: backend                # send traffic to Pods with this label (from the Deployment template)
+
+  ports:
+    - name: http
+      port: 80                  # port the Service listens on   -> others call http://backend:80
+      targetPort: 4000          # port on the Pod (containerPort in deployment.yaml)

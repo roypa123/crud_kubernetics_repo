@@ -1,0 +1,60 @@
+# Deployment = "keep N copies of this Pod running, always".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: production
+  labels:
+    app: backend
+  annotations:
+    secrets.infisical.com/auto-reload: "true"   # restart Pods when Infisical changes the Secret
+spec:
+  replicas: 2                     # production: 2 Pods -> no downtime if one restarts
+
+  selector:                       # which Pods this Deployment owns...
+    matchLabels:
+      app: backend                # ...the ones with label app=backend
+
+  template:                       # the Pod blueprint (same as Lesson 2, without kind/apiVersion)
+    metadata:
+      labels:
+        app: backend              # MUST match selector.matchLabels above
+    spec:
+      containers:
+        - name: backend
+          image: docker.io/YOUR_DOCKERHUB_USER/tasks-backend:1.0.0   # production: fixed version, never "latest"/"dev"
+          ports:
+            - containerPort: 4000
+
+          envFrom:                    # load ALL keys of the ConfigMap as environment variables
+            - configMapRef:
+                name: backend-config  # configmap.yaml (Lesson 5)
+
+          env:
+            - name: DB_PASSWORD       # NOT written here: read from a Secret (Lesson 6)
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: DB_PASSWORD
+
+          resources:
+            requests:                 # guaranteed minimum (used by the scheduler)
+              cpu: 100m
+              memory: 256Mi
+            limits:                   # hard maximum (over memory limit -> container killed)
+              cpu: 500m
+              memory: 512Mi
+
+          livenessProbe:              # failing -> container is restarted
+            httpGet:
+              path: /healthz
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+          readinessProbe:             # failing -> Pod gets no traffic (but is not restarted)
+            httpGet:
+              path: /readyz
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 10
