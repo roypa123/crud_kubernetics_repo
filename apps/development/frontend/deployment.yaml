@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: docker.io/YOUR_DOCKERHUB_USER/tasks-frontend:dev   # replace when we push images
+          image: ghcr.io/roypa123/crud-frontend:dev   # built by GitHub Actions
           ports:
             - containerPort: 8080          # nginx-unprivileged listens on 8080 (see frontend/nginx.conf)
           # No env / ConfigMap / Secret: the app calls relative "/api", the Ingress routes it.

@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: docker.io/YOUR_DOCKERHUB_USER/tasks-backend:1.0.0   # production: fixed version, never "latest"/"dev"
+          image: ghcr.io/roypa123/crud-backend:1.0.0   # production: fixed version, never "latest"/"dev"
           ports:
             - containerPort: 4000
 

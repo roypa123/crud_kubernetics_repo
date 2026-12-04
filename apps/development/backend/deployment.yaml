@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: docker.io/YOUR_DOCKERHUB_USER/tasks-backend:dev   # replace when we push images
+          image: ghcr.io/roypa123/crud-backend:dev   # built by GitHub Actions
           ports:
             - containerPort: 4000
 
