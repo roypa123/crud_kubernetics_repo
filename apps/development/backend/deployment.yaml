@@ -20,6 +20,8 @@ spec:
       labels:
         app: backend              # MUST match selector.matchLabels above
     spec:
+      imagePullSecrets:             # login for the private ghcr.io images (created by hand on the VPS)
+        - name: ghcr-pull
       containers:
         - name: backend
           image: ghcr.io/roypa123/crud-backend:dev   # built by GitHub Actions
