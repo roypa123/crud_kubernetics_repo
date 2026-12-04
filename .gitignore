@@ -1,0 +1,4 @@
+# Never commit plain Secrets. Real values live in Infisical, not in Git.
+*secret*.yaml
+*credentials*.yaml
+.env

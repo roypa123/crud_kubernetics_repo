@@ -1,0 +1,60 @@
+# Deployment = "keep N copies of this Pod running, always".
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: development
+  labels:
+    app: backend
+  annotations:
+    secrets.infisical.com/auto-reload: "true"   # restart Pods when Infisical changes the Secret
+spec:
+  replicas: 1                    # how many Pods to keep running (dev: 1 is enough)
+
+  selector:                       # which Pods this Deployment owns...
+    matchLabels:
+      app: backend                # ...the ones with label app=backend
+
+  template:                       # the Pod blueprint (same as Lesson 2, without kind/apiVersion)
+    metadata:
+      labels:
+        app: backend              # MUST match selector.matchLabels above
+    spec:
+      containers:
+        - name: backend
+          image: docker.io/YOUR_DOCKERHUB_USER/tasks-backend:dev   # replace when we push images
+          ports:
+            - containerPort: 4000
+
+          envFrom:                    # load ALL keys of the ConfigMap as environment variables
+            - configMapRef:
+                name: backend-config  # configmap.yaml (Lesson 5)
+
+          env:
+            - name: DB_PASSWORD       # NOT written here: read from a Secret (Lesson 6)
+              valueFrom:
+                secretKeyRef:
+                  name: backend-secret
+                  key: DB_PASSWORD
+
+          resources:
+            requests:                 # guaranteed minimum (used by the scheduler)
+              cpu: 50m
+              memory: 128Mi
+            limits:                   # hard maximum (over memory limit -> container killed)
+              cpu: 250m
+              memory: 256Mi
+
+          livenessProbe:              # failing -> container is restarted
+            httpGet:
+              path: /healthz
+              port: 4000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+
+          readinessProbe:             # failing -> Pod gets no traffic (but is not restarted)
+            httpGet:
+              path: /readyz
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 10

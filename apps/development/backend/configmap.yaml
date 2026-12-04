@@ -1,0 +1,14 @@
+# ConfigMap = non-secret settings, kept outside the Deployment.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-config
+  namespace: development
+  labels:
+    app: backend
+data:                     # every value must be a string -> numbers in quotes
+  PORT: "4000"
+  DB_HOST: "postgres"
+  DB_PORT: "5432"
+  DB_NAME: "tasksdb"
+  DB_USER: "postgres"
