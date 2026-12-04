@@ -1,0 +1,21 @@
+# Development app (folder apps/development/). Fully automatic: push to Git -> deployed.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: development
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:roypa123/crud_kubernetics_repo.git
+    targetRevision: main
+    path: apps/development
+    directory:
+      recurse: true                 # include frontend/, backend/, database/
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: development
+  syncPolicy:
+    automated:
+      prune: true                   # file deleted from Git -> object deleted from cluster
+      selfHeal: true                # someone changes the cluster by hand -> Git version restored
