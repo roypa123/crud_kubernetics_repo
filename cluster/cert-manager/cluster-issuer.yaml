@@ -10,7 +10,7 @@ metadata:
 spec:
   acme:
     server: https://acme-staging-v02.api.letsencrypt.org/directory
-    email: YOUR_EMAIL@example.com            # expiry warnings are sent here - replace
+    email: roypa81130@gmail.com           # expiry warnings are sent here - replace
     privateKeySecretRef:
       name: letsencrypt-staging-account-key  # cert-manager creates this Secret itself
     solvers:
@@ -26,7 +26,7 @@ metadata:
 spec:
   acme:
     server: https://acme-v02.api.letsencrypt.org/directory
-    email: YOUR_EMAIL@example.com            # replace
+    email: roypa81130@gmail.com            # replace
     privateKeySecretRef:
       name: letsencrypt-prod-account-key
     solvers:
