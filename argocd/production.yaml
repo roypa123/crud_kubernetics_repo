@@ -1,0 +1,19 @@
+# Production app (folder apps/production/).
+# MANUAL sync: Argo CD shows "OutOfSync" when Git changes, but deploys only when an admin clicks Sync.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: production
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:roypa123/crud_kubernetics_repo.git
+    targetRevision: main
+    path: apps/production
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: production
+  # No "automated:" block on purpose -> every production deploy is a deliberate, approved action.
